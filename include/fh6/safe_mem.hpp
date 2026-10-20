@@ -11,6 +11,18 @@
 
 namespace fh6 {
 
+// Run `fn()` under SEH. Returns false on access violations and similar.
+// The body must contain no C++ destructible locals: __try doesn't unwind
+// under /EHsc.
+template <class Fn> bool seh_call(Fn&& fn) noexcept {
+    __try {
+        fn();
+        return true;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return false;
+    }
+}
+
 // True iff [addr, addr+size) lies in committed pages with read access and
 // no PAGE_GUARD. One VirtualQuery, cheap enough for the hot path.
 inline bool is_readable(const void* addr, std::size_t size) noexcept {
@@ -27,10 +39,18 @@ inline bool is_readable(const void* addr, std::size_t size) noexcept {
     return p + size <= re;
 }
 
+// Out of line so the loads sit inside a call that seh_call's __try covers;
+// clang only maps faults to the handler at call sites in the guarded range.
+[[gnu::noinline]] inline void copy_bytes(void* dst, const void* src, std::size_t n) noexcept {
+    std::memcpy(dst, src, n);
+}
+
+// is_readable() is only a snapshot: another thread can free or decommit the
+// pages before the copy (the startup image scan hit exactly that on short-
+// lived heap blocks and file views), so the copy itself runs under SEH too.
 template <class T> bool safe_read(const void* addr, T& out) noexcept {
     if (!is_readable(addr, sizeof(T))) return false;
-    std::memcpy(&out, addr, sizeof(T));
-    return true;
+    return seh_call([&] { copy_bytes(&out, addr, sizeof(T)); });
 }
 
 // MSVC std::string (x64, 32 bytes):
@@ -51,23 +71,12 @@ inline std::optional<std::string> safe_read_msvc_string(const void* addr,
         std::memcpy(&data, hdr.sbo, sizeof(void*));
         if (!data || !is_readable(data, hdr.size)) return std::nullopt;
         std::string out(hdr.size, '\0');
-        std::memcpy(out.data(), data, hdr.size);
+        char* dst = out.data();
+        if (!seh_call([&] { copy_bytes(dst, data, hdr.size); })) return std::nullopt;
         return out;
     }
     if (hdr.size > 16) return std::nullopt;
     return std::string(reinterpret_cast<const char*>(hdr.sbo), (std::size_t)hdr.size);
-}
-
-// Run `fn()` under SEH. Returns false on access violations and similar.
-// The body must contain no C++ destructible locals: __try doesn't unwind
-// under /EHsc.
-template <class Fn> bool seh_call(Fn&& fn) noexcept {
-    __try {
-        fn();
-        return true;
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        return false;
-    }
 }
 
 } // namespace fh6
