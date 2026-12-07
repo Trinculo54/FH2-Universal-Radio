@@ -29,9 +29,13 @@ backup_and_copy() {
     printf '  + %s\n' "${dst#"$azimuth/"}"
 }
 
-# The FH2 Mod Platform (in 1.0.x this file was the whole mod), then the mod
-# itself in fh2-mods, where the loader picks it up.
+# The FH2 Mod Platform under both its names (Azimuth 1.0.3 only loads
+# DWrite.dll, older ones only d3dcompiler_47.dll, which in 1.0.x was the
+# whole mod), then the mod itself in fh2-mods, where the loader picks it up.
 backup_and_copy "$dist/d3dcompiler_47.dll" "$azimuth/d3dcompiler_47.dll"
+if [ -f "$dist/DWrite.dll" ]; then
+    backup_and_copy "$dist/DWrite.dll" "$azimuth/DWrite.dll"
+fi
 backup_and_copy "$dist/fh2-mods/FH2UniversalRadio.dll" "$azimuth/fh2-mods/FH2UniversalRadio.dll"
 
 mkdir -p "$azimuth/fh2-radio"

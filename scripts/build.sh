@@ -6,6 +6,7 @@
 #
 # Output mirrors scripts/build.ps1:
 #   dist/d3dcompiler_47.dll     the FH2 Mod Platform (drops next to azimuth.exe)
+#   dist/DWrite.dll             the same file, under the name Azimuth 1.0.3 loads
 #   dist/fh2-mods/FH2UniversalRadio.dll  the radio mod
 #   dist/fh2-radio/ui/          dashboard
 #   dist/fh2-radio/config.toml  seeded from config.example.toml
@@ -64,7 +65,8 @@ fi
 rm -rf "$dist"
 mkdir -p "$dist/fh2-radio"
 
-cp "$build/platform/d3dcompiler_47.dll" "$dist/"
+# Azimuth 1.0.3 only loads DWrite.dll, older ones only d3dcompiler_47.dll.
+cp "$build/platform/d3dcompiler_47.dll" "$build/platform/DWrite.dll" "$dist/"
 mkdir -p "$dist/fh2-mods"
 cp "$build/FH2UniversalRadio.dll"  "$dist/fh2-mods/"
 cp "$build/fh2-radio-worker.exe"   "$dist/fh2-radio/"

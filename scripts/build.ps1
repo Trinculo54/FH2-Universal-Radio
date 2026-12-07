@@ -9,6 +9,7 @@
 #
 # Output:
 #   dist\d3dcompiler_47.dll     the FH2 Mod Platform (drops next to azimuth.exe)
+#   dist\DWrite.dll             the same file, under the name Azimuth 1.0.3 loads
 #   dist\fh2-mods\FH2UniversalRadio.dll  the radio mod
 #   dist\fh2-radio\ui\          dashboard (served at http://localhost:<port>)
 #   dist\fh2-radio\config.toml  seeded from config.example.toml
@@ -49,7 +50,9 @@ $dataDir = Join-Path $dist "fh2-radio"
 if (Test-Path $dist) { Remove-Item -Recurse -Force $dist }
 New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
 
+# Azimuth 1.0.3 only loads DWrite.dll, older ones only d3dcompiler_47.dll.
 Copy-Item (Join-Path $build "platform\d3dcompiler_47.dll") $dist
+Copy-Item (Join-Path $build "platform\DWrite.dll") $dist
 New-Item -ItemType Directory -Force -Path (Join-Path $dist "fh2-mods") | Out-Null
 Copy-Item (Join-Path $build "FH2UniversalRadio.dll") (Join-Path $dist "fh2-mods")
 Copy-Item (Join-Path $build "fh2-radio-worker.exe") $dataDir
@@ -59,6 +62,8 @@ Copy-Item (Join-Path $root "assets\default_artwork.png") (Join-Path $dataDir "as
 Copy-Item -Recurse (Join-Path $root "ui\dist") (Join-Path $dataDir "ui")
 Copy-Item (Join-Path $root "config.example.toml") (Join-Path $dataDir "config.toml")
 Copy-Item (Join-Path $PSScriptRoot "dist-readme.txt") (Join-Path $dist "README.txt")
+# The platform includes MinHook (BSD 2-Clause), whose notice ships with it.
+Copy-Item (Join-Path $root "platform\third_party\minhook\LICENSE.txt") (Join-Path $dist "LICENSE-MinHook.txt")
 
 Write-Host "`nBuilt + staged in $dist" -ForegroundColor Green
 Get-ChildItem -Recurse -File $dist | ForEach-Object {
