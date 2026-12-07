@@ -14,9 +14,9 @@ It also works alongside [Forza Horizon 2 Extra Options](https://github.com/Rokku
 
 ## Install
 
-You'll need Forza Horizon 2 running on PC through Azimuth, which is the usual way people play it.
+You'll need Forza Horizon 2 running on PC through Azimuth, which is the usual way people play it (from Azimuth 1.0.3, the platform is the `DWrite.dll` in this zip).
 
-Download the latest zip from the [Releases](../../releases) page, close Azimuth, and extract the zip into your Azimuth folder, the one with `azimuth.exe` in it. You should end up with `d3dcompiler_47.dll` and the `fh2-mods` and `fh2-radio` folders sitting right next to `azimuth.exe`, with `FH2UniversalRadio.dll` inside `fh2-mods`.
+Download the latest zip from the [Releases](../../releases) page, close Azimuth, and extract the zip into your Azimuth folder, the one with `azimuth.exe` in it. You should end up with `d3dcompiler_47.dll`, `DWrite.dll` and the `fh2-mods` and `fh2-radio` folders sitting right next to `azimuth.exe`, with `FH2UniversalRadio.dll` inside `fh2-mods`.
 
 Launch the game as normal. The first time, the mod downloads a couple of helper programs into `fh2-radio\bin`, which only takes a few seconds. If Windows Firewall asks about `azimuth.exe` or `librespot.exe`, allow it on private networks so your phone can see the Spotify device. Once you're in game, go to **Settings > Audio** and set **Radio DJ** to Off, then tune to **Horizon Pulse**.
 
@@ -24,11 +24,11 @@ Open <http://localhost:8420> in any browser on the same machine to get to the da
 
 ### Updating from 1.0.x
 
-Extract the new zip over the old install and let it replace `d3dcompiler_47.dll`. In 1.0.x that file was the whole mod. Since 1.1.0 it's been the shared loader for FH2 mods, which became the FH2 Mod Platform in 1.3.0. It loads every mod in the `fh2-mods` folder, and the radio itself lives in `fh2-mods\FH2UniversalRadio.dll`. Your settings, Spotify login and downloaded helpers in `fh2-radio` are kept.
+Extract the new zip over the old install and let it replace `d3dcompiler_47.dll` (and `DWrite.dll`, if another mod already put one there). In 1.0.x `d3dcompiler_47.dll` was the whole mod. Since 1.1.0 it's been the shared loader for FH2 mods, which became the FH2 Mod Platform in 1.3.0. It loads every mod in the `fh2-mods` folder, and the radio itself lives in `fh2-mods\FH2UniversalRadio.dll`. Your settings, Spotify login and downloaded helpers in `fh2-radio` are kept.
 
 ### Using it with other FH2 mods
 
-Every mod built on the [FH2 Mod Platform](https://github.com/Trinculo54/FH2-Mod-Platform) ships the same `d3dcompiler_47.dll`, so you can install them in any order and let them overwrite it. Each one just drops its own DLL into `fh2-mods`. [WheresMyBuddy](https://github.com/Trinculo54/WheresMyBuddy), which puts your Xbox friends' names on the Drivatars, is one of them. If there's no `fh2-mods\platform.log` after you launch the game, something has replaced the platform, such as an old 1.0.x radio zip. Copy `d3dcompiler_47.dll` from this zip back next to `azimuth.exe`.
+`d3dcompiler_47.dll` and `DWrite.dll` are the same file: the [FH2 Mod Platform](https://github.com/Trinculo54/FH2-Mod-Platform), the shared base for FH2 mods. Azimuth 1.0.3 loads `DWrite.dll`, older versions `d3dcompiler_47.dll`, and where both load only one of them runs. Each mod built on it just drops its own DLL into `fh2-mods`. Each mod's zip also ships the platform it was built with, and older ones only have `d3dcompiler_47.dll`. So extract the radio last, or extract it again after installing a mod with an older platform. This zip has platform 2.9.2. [WheresMyBuddy](https://github.com/Trinculo54/WheresMyBuddy), which puts your Xbox friends' names on the Drivatars, is one of the mods built on it. If there's no `fh2-mods\platform.log` after you launch the game, something has replaced the platform, such as an old 1.0.x radio zip. Copy `d3dcompiler_47.dll` and `DWrite.dll` from this zip back next to `azimuth.exe`.
 
 ### Spotify Connect
 
@@ -54,20 +54,20 @@ When a newer FH2 Universal Radio is out, the title screen tells you: "PRESS (A) 
 
 ## Uninstall
 
-Delete `fh2-mods\FH2UniversalRadio.dll` and the `fh2-radio` folder from your Azimuth folder. If you don't use any other FH2 mods, delete `d3dcompiler_47.dll` and the `fh2-mods` folder too.
+Delete `fh2-mods\FH2UniversalRadio.dll` and the `fh2-radio` folder from your Azimuth folder. If you don't use any other FH2 mods, delete `d3dcompiler_47.dll`, `DWrite.dll` and the `fh2-mods` folder too.
 
 ## Build from source
 
-The output is the FH2 Mod Platform (`d3dcompiler_47.dll`, built from the `platform/` git submodule) plus the mod itself, `FH2UniversalRadio.dll`. It's built with [llvm-mingw](https://github.com/mstorsjo/llvm-mingw/releases), since the code uses MSVC-style SEH that only Clang supports among the free compilers. On Linux, with CMake and llvm-mingw installed:
+The output is the FH2 Mod Platform (`d3dcompiler_47.dll` and `DWrite.dll`, the same file, built from the `platform/` git submodule) plus the mod itself, `FH2UniversalRadio.dll`. It's built with [llvm-mingw](https://github.com/mstorsjo/llvm-mingw/releases), since the code uses MSVC-style SEH that only Clang supports among the free compilers. On Linux, with CMake and llvm-mingw installed:
 
 ```bash
 ./scripts/get-deps.sh   # one-time: header-only deps
 ./scripts/build.sh      # compile + stage dist/
 ```
 
-`dist/` then holds `d3dcompiler_47.dll`, the `fh2-mods` and `fh2-radio` folders and a `README.txt`, ready to zip up. GitHub Actions does the same on every push and uploads the result as a build artifact. Pushing a tag like `v1.1.0` also creates a draft release with the zip attached, ready to be published. The version lives in `project(... VERSION x.y.z)` in `CMakeLists.txt`. Bump it before tagging, since the tag build refuses to run if the two don't match, and it's what the mod compares against the latest GitHub release. Clone with `--recursive`, or run `git submodule update --init`, to get the platform; the build scripts do it for you if it's missing.
+`dist/` then holds the platform as `d3dcompiler_47.dll` and `DWrite.dll`, the `fh2-mods` and `fh2-radio` folders and a `README.txt`, ready to zip up. GitHub Actions does the same on every push, checks that the platform is there under both names, and uploads the result as a build artifact. Pushing a tag like `v1.1.0` also creates a draft release with the zip attached, ready to be published. The version lives in `project(... VERSION x.y.z)` in `CMakeLists.txt`. Bump it before tagging, since the tag build refuses to run if the two don't match, and it's what the mod compares against the latest GitHub release. Clone with `--recursive`, or run `git submodule update --init`, to get the platform; the build scripts do it for you if it's missing.
 
-The platform is a `d3dcompiler_47.dll` proxy. Azimuth imports that DLL and Windows looks next to the exe first, so it gets loaded at startup without touching any of Azimuth's own files. Every export forwards to the real one in System32. The platform loads `fh2-mods\*.dll`, calls the radio's `fh2mod_init` (in `src/proxy/dll_main.cpp`), and logs what it did to `fh2-mods\platform.log`. Its own repo, the [FH2 Mod Platform](https://github.com/Trinculo54/FH2-Mod-Platform), documents it for anyone making FH2 mods. With platform 2.1.0 or later, the radio also tells other mods what's playing, through the `FH2UniversalRadio.NowPlaying` interface in [`include/fh2universalradio.h`](include/fh2universalradio.h), which is handy for an overlay or a Discord status mod. With platform 2.2.0 or later, the two call-site patches are platform hooks (`hook_call`). They go in only after Extra Options has finished patching the game, they're listed in the platform's crash reports, and other mods can hook the same calls alongside the radio. The log then says `radio hooks installed through the FH2 Mod Platform`, and `platform.log` has a `hooked call` line for each. With an older platform, the radio patches the two calls itself, as before.
+The platform is a proxy for `d3dcompiler_47.dll` and, for Azimuth 1.0.3, `DWrite.dll`. Azimuth imports one or the other and Windows looks next to the exe first, so it gets loaded at startup without touching any of Azimuth's own files. Every export forwards to the real one in System32. The platform loads `fh2-mods\*.dll`, calls the radio's `fh2mod_init` (in `src/proxy/dll_main.cpp`), and logs what it did to `fh2-mods\platform.log`. Its own repo, the [FH2 Mod Platform](https://github.com/Trinculo54/FH2-Mod-Platform), documents it for anyone making FH2 mods. With platform 2.1.0 or later, the radio also tells other mods what's playing, through the `FH2UniversalRadio.NowPlaying` interface in [`include/fh2universalradio.h`](include/fh2universalradio.h), which is handy for an overlay or a Discord status mod. With platform 2.2.0 or later, the two call-site patches are platform hooks (`hook_call`). They go in only after Extra Options has finished patching the game, they're listed in the platform's crash reports, and other mods can hook the same calls alongside the radio. The log then says `radio hooks installed through the FH2 Mod Platform`, and `platform.log` has a `hooked call` line for each. With an older platform, the radio patches the two calls itself, as before.
 
 The FH2-specific code is in `src/fh2/` and `include/fh2/`. FH2 links FMOD Studio statically and exports FMOD's low-level API by name. The mod redirects two calls inside the game's `RadioStreamFmod` class, `System::createSound` and `Sound::getSubSound`. For the chosen station, it hands the game a user PCM stream fed from the mod's audio buffer instead of the song from the sound bank, and the game's own Studio event and radio bus take it from there. There's also an offline test in `tests/` that maps the real FH2 executable and runs the hooks against a fake FMOD under Wine. `tests/run_platform_hook_test.sh <build dir> <forza_durango_release_final.exe> [RadioInfo_EN.xml]` runs it twice, once patching on its own and once as `azimuth.exe` next to the real FH2 Mod Platform, with the patches made as platform hooks.
 
@@ -77,7 +77,7 @@ Everything gets logged to `fh2-radio\bridge.log`, and the FH2 Mod Platform write
 
 | Symptom | Fix |
 |---|---|
-| Dashboard doesn't open | Make sure `d3dcompiler_47.dll` is next to `azimuth.exe` (not inside `data\bin`) and `FH2UniversalRadio.dll` is inside `fh2-mods`, then restart Azimuth. `fh2-mods\platform.log` should list it as loaded. |
+| Dashboard doesn't open | Make sure `d3dcompiler_47.dll` and `DWrite.dll` are both next to `azimuth.exe` (not inside `data\bin`; Azimuth 1.0.3 only loads `DWrite.dll`) and `FH2UniversalRadio.dll` is inside `fh2-mods`, then restart Azimuth. `fh2-mods\platform.log` should list it as loaded. On Wine or Proton with Azimuth 1.0.3, add `dwrite` to the DLL override if that log never appears: `WINEDLLOVERRIDES="winmm,dwrite=n,b"`. |
 | FH2 Universal Radio doesn't show up in Spotify | Check you're on the same network, that the firewall allowed private networks, and that the account has Premium. Give librespot a few seconds to download on the first launch. |
 | Station still plays the original songs | Check that `station` in `fh2.ini` matches the station you're listening to, and that the log says `radio hooks installed`. Tune away and back. |
 | Station is silent | Make sure something is actually playing in Spotify (or your chosen source) and that the dashboard shows it as playing. |

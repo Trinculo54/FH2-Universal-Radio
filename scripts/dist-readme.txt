@@ -22,6 +22,8 @@ Install
 1. Close Azimuth.
 2. Extract this zip next to azimuth.exe. You should end up with:
        d3dcompiler_47.dll               (the FH2 Mod Platform)
+       DWrite.dll                       (the same file; Azimuth 1.0.3
+                                         loads this one)
        fh2-mods\FH2UniversalRadio.dll   (the radio)
        fh2-radio\                       (dashboard, settings, helpers)
        LICENSE-MinHook.txt              (for the platform; nothing to do)
@@ -33,8 +35,14 @@ Install
 Updating from 1.0.x: extract over the old install and let it replace
 d3dcompiler_47.dll. That file used to be the whole mod; it's now the FH2
 Mod Platform, which loads every DLL in fh2-mods. Your settings and Spotify
-login in fh2-radio are kept. Other FH2 mods built on the platform ship the
-same d3dcompiler_47.dll, so it's fine for them to overwrite it.
+login in fh2-radio are kept.
+
+d3dcompiler_47.dll and DWrite.dll are the same file: the FH2 Mod Platform
+(https://github.com/Trinculo54/FH2-Mod-Platform), version 2.9.2 in this
+zip. Azimuth 1.0.3 loads DWrite.dll, older versions d3dcompiler_47.dll.
+Each mod's zip ships the platform it was built with, and older ones only
+have d3dcompiler_47.dll, so extract this zip last, or extract it again
+after installing a mod with an older platform.
 
 Windows Firewall may ask about azimuth.exe / librespot.exe the first time:
 allow private networks so your phone can see the Spotify device.
@@ -75,8 +83,9 @@ in the game, under Pause > Settings > MODS.
   check=1           0 = don't check GitHub for a newer version
 
 When a newer version is out, the title screen says so after "PRESS (A)
-TO START". It also tells you if the FH2 Mod Platform (d3dcompiler_47.dll)
-is older than the one this mod came with; reinstall the radio to fix that.
+TO START". It also tells you if the FH2 Mod Platform (d3dcompiler_47.dll
+and DWrite.dll) is older than the one this mod came with; extract this
+zip again to fix that.
 
 
 Troubleshooting
@@ -96,8 +105,8 @@ that you've picked "FH2 Universal Radio" in the Spotify app. If the log
 never says "radio hooks installed", send the log over.
 
 Uninstall: delete fh2-mods\FH2UniversalRadio.dll and the fh2-radio
-folder. Delete d3dcompiler_47.dll and fh2-mods too if no other FH2 mods
-use them.
+folder. Delete d3dcompiler_47.dll, DWrite.dll and fh2-mods too if no
+other FH2 mods use them.
 
 
 License
