@@ -31,9 +31,13 @@ function Backup-AndCopy($src, $dst) {
     "  + $($dst.Substring($AzimuthDir.Length).TrimStart('\'))"
 }
 
-# The FH2 Mod Platform (in 1.0.x this file was the whole mod), then the mod
-# itself in fh2-mods, where the loader picks it up.
+# The FH2 Mod Platform under both its names (Azimuth 1.0.3 only loads
+# DWrite.dll, older ones only d3dcompiler_47.dll, which in 1.0.x was the
+# whole mod), then the mod itself in fh2-mods, where the loader picks it up.
 Backup-AndCopy (Join-Path $dist "d3dcompiler_47.dll") (Join-Path $AzimuthDir "d3dcompiler_47.dll") | Out-Host
+if (Test-Path (Join-Path $dist "DWrite.dll")) {
+    Backup-AndCopy (Join-Path $dist "DWrite.dll") (Join-Path $AzimuthDir "DWrite.dll") | Out-Host
+}
 Backup-AndCopy (Join-Path $dist "fh2-mods\FH2UniversalRadio.dll") (Join-Path $AzimuthDir "fh2-mods\FH2UniversalRadio.dll") | Out-Host
 
 $dataDir = Join-Path $AzimuthDir "fh2-radio"
