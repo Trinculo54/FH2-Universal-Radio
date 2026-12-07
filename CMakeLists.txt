@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 # Bump VERSION before tagging a release (the tag build checks they match).
-project(fh2_universal_radio VERSION 1.7.1 LANGUAGES C CXX RC)
+project(fh2_universal_radio VERSION 1.7.2 LANGUAGES C CXX RC)
 configure_file(cmake/version.h.in ${CMAKE_BINARY_DIR}/generated/fh2_version.h)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -44,8 +44,8 @@ else()
     add_link_options(-static)
 endif()
 
-# The FH2 Mod Platform (git submodule): d3dcompiler_47.dll, shipped next
-# to azimuth.exe, and fh2mod.h.
+# The FH2 Mod Platform (git submodule): d3dcompiler_47.dll and DWrite.dll
+# (the same file), shipped next to azimuth.exe, and fh2mod.h.
 add_subdirectory(platform)
 
 # The radio itself: fh2-mods\FH2UniversalRadio.dll.
